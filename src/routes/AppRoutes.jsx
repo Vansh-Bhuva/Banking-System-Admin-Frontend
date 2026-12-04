@@ -12,7 +12,6 @@ import TransactionList from "../pages/transactions/TransactionList";
 import TransactionDetail from "../pages/transactions/TransactionDetail";
 import BeneficiaryList from "../pages/beneficiaries/BeneficiaryList";
 import FraudAlertList from "../pages/fraud/FraudAlertList";
-import NotificationBroadcast from "../pages/notifications/NotificationBroadcast";
 import AuditLog from "../pages/audit/AuditLog";
 
 function AppRoutes() {
@@ -33,7 +32,6 @@ function AppRoutes() {
             <Route path="/transactions/:id" element={<TransactionDetail />} />
             <Route path="/beneficiaries" element={<BeneficiaryList />} />
             <Route path="/fraud" element={<FraudAlertList />} />
-            <Route path="/notifications" element={<NotificationBroadcast />} />
             <Route path="/audit" element={<AuditLog />} />
           </Route>
         </Route>

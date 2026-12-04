@@ -22,4 +22,11 @@ const unfreeze = async (accountNumber) =>
 const markDormant = async (accountNumber) =>
   (await api.put(`/api/v1/admin/accounts/${accountNumber}/dormant`)).data;
 
-export default { list, get, freeze, unfreeze, markDormant };
+const reactivate = async (accountNumber, reason) =>
+  (
+    await api.put(`/api/v1/admin/accounts/${accountNumber}/reactivate`, null, {
+      params: { reason },
+    })
+  ).data;
+
+export default { list, get, freeze, unfreeze, markDormant, reactivate };

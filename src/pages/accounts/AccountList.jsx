@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Snowflake, Lock, Unlock, Eye } from "lucide-react";
+import { Snowflake, Lock, Unlock, Eye, RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader";
 import SearchBar from "../../components/ui/SearchBar";
@@ -10,6 +10,7 @@ import StatusBadge from "../../components/ui/StatusBadge";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import accountService from "../../features/accounts/accountService";
 import { formatCurrency, formatDate, truncate } from "../../utils/format";
+import RejectModal from "../../components/ui/RejectModal";
 
 const STATUS_OPTIONS = ["ACTIVE", "FROZEN", "DORMANT", "BLOCKED", "CLOSED"];
 
@@ -22,6 +23,7 @@ function AccountList() {
   const [page, setPage] = useState(0);
   const [confirm, setConfirm] = useState(null); // { action, account }
   const [error, setError] = useState("");
+  const [reactivateTarget, setReactivateTarget] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -56,6 +58,17 @@ function AccountList() {
     } catch (err) {
       setError(err.response?.data?.message || "Action failed");
       setConfirm(null);
+    }
+  };
+
+  const runReactivate = async (reason) => {
+    try {
+      await accountService.reactivate(reactivateTarget.accountNumber, reason);
+      setReactivateTarget(null);
+      load();
+    } catch (err) {
+      setError(err.response?.data?.message || "Reactivation failed");
+      setReactivateTarget(null);
     }
   };
 
@@ -134,6 +147,16 @@ function AccountList() {
               <Snowflake size={14} />
             </button>
           )}
+          {(a.status === "DORMANT" || a.status === "BLOCKED") && (
+            <button
+              onClick={() => setReactivateTarget(a)}
+              className="flex items-center gap-1 text-green-600 hover:text-green-800 text-sm"
+              title={a.status === "BLOCKED" ? "Unblock account" : "Reactivate account"}
+            >
+              <RotateCcw size={14} />
+              {a.status === "BLOCKED" ? "Unblock" : "Reactivate"}
+            </button>
+          )}
         </div>
       ),
     },
@@ -145,8 +168,14 @@ function AccountList() {
     dormant: "Mark account dormant?",
   }[confirm?.action];
 
+  const confirmHint = {
+    freeze: "All debits will be blocked.",
+    unfreeze: "The account will become ACTIVE again.",
+    dormant: "Debits will be blocked. The holder can still receive money until it is reactivated.",
+  }[confirm?.action];
+
   const confirmMessage = confirm
-    ? `Account ${confirm.account.accountNumber} (${confirm.account.accountHolderName}) — ${confirm.action}.`
+    ? `Account ${confirm.account.accountNumber} (${confirm.account.accountHolderName}). ${confirmHint}`
     : "";
 
   return (
@@ -187,6 +216,20 @@ function AccountList() {
         danger={confirm?.action !== "unfreeze"}
         onConfirm={runConfirmed}
         onCancel={() => setConfirm(null)}
+      />
+
+      <RejectModal
+        open={!!reactivateTarget}
+        title={
+          reactivateTarget
+            ? `${reactivateTarget.status === "BLOCKED" ? "Unblock" : "Reactivate"} account ${reactivateTarget.accountNumber}`
+            : "Reactivate account"
+        }
+        label="Verification note (e.g. identity re-verified at branch)"
+        required
+        confirmText={reactivateTarget?.status === "BLOCKED" ? "Unblock" : "Reactivate"}
+        onConfirm={runReactivate}
+        onCancel={() => setReactivateTarget(null)}
       />
     </div>
   );

@@ -7,7 +7,7 @@ import Pagination from "../../components/ui/Pagination";
 import StatusBadge from "../../components/ui/StatusBadge";
 import RejectModal from "../../components/ui/RejectModal";
 import fraudService from "../../features/fraud/fraudService";
-import { formatDate } from "../../utils/format";
+import { formatDate, truncate } from "../../utils/format";
 
 const STATUS_OPTIONS = ["OPEN", "DISMISSED", "ACTION_TAKEN"];
 const SEVERITY_OPTIONS = ["LOW", "MEDIUM", "HIGH"];
@@ -114,7 +114,7 @@ function FraudAlertList() {
     {
       key: "notes",
       label: "Notes",
-      render: (a) => a.notes || "—",
+      render: (a) => (a.notes ? truncate(a.notes, 40) : "—"),
     },
     {
       key: "actions",
@@ -191,16 +191,14 @@ function FraudAlertList() {
 
       <RejectModal
         open={!!actionModal}
-        title={
-          actionModal?.type === "dismiss"
-            ? "Dismiss alert"
-            : "Mark action taken"
-        }
+        title={actionModal?.type === "dismiss" ? "Dismiss alert" : "Mark action taken"}
         label={
           actionModal?.type === "dismiss"
             ? "Dismissal notes (optional)"
             : "Action taken notes (e.g., account frozen)"
         }
+        required={actionModal?.type === "action"}
+        confirmText={actionModal?.type === "dismiss" ? "Dismiss alert" : "Mark action taken"}
         onConfirm={runAction}
         onCancel={() => setActionModal(null)}
       />

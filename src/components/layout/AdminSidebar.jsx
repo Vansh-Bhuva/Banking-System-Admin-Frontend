@@ -10,7 +10,6 @@ import {
   ArrowLeftRight,
   UserCheck,
   AlertTriangle,
-  Bell,
   ScrollText,
   LogOut,
   X,
@@ -25,7 +24,6 @@ const menu = [
   { name: "Transactions", path: "/transactions", icon: ArrowLeftRight },
   { name: "Beneficiaries", path: "/beneficiaries", icon: UserCheck },
   { name: "Fraud Alerts", path: "/fraud", icon: AlertTriangle },
-  { name: "Notifications", path: "/notifications", icon: Bell },
   { name: "Audit Log", path: "/audit", icon: ScrollText },
 ];
 

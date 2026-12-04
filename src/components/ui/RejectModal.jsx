@@ -1,14 +1,22 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 
-function RejectModal({ open, title = "Reject", label = "Reason", onConfirm, onCancel }) {
+function RejectModal({
+  open,
+  title = "Reject",
+  label = "Reason",
+  onConfirm,
+  onCancel,
+  required = true,
+  confirmText = "Confirm",
+}) {
   const [reason, setReason] = useState("");
   const [err, setErr] = useState("");
 
   if (!open) return null;
 
   const submit = () => {
-    if (!reason.trim()) {
+    if (required && !reason.trim()) {
       setErr("Reason is required");
       return;
     }
@@ -43,7 +51,7 @@ function RejectModal({ open, title = "Reject", label = "Reason", onConfirm, onCa
             }}
             rows={3}
             className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="Enter reason…"
+            placeholder={required ? "Enter reason…" : "Optional…"}
           />
           {err && <p className="text-red-600 text-xs">{err}</p>}
         </div>
@@ -59,7 +67,7 @@ function RejectModal({ open, title = "Reject", label = "Reason", onConfirm, onCa
             onClick={submit}
             className="px-4 py-2 text-sm rounded text-white bg-red-600 hover:bg-red-700"
           >
-            Confirm
+            {confirmText}
           </button>
         </div>
       </div>
