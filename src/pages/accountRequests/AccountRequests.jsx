@@ -73,8 +73,6 @@ function AccountRequests() {
         { key: "email", label: "Email" },
         { key: "phone", label: "Phone" },
         { key: "dateOfBirth", label: "DOB" },
-        { key: "aadhaarMasked", label: "Aadhaar" },
-        { key: "panMasked", label: "PAN" },
         {
             key: "status",
             label: "Status",
@@ -126,8 +124,8 @@ function AccountRequests() {
                             setPage(0);
                         }}
                         className={`px-4 py-2 text-sm rounded border ${status === t
-                                ? "bg-blue-600 text-white border-blue-600"
-                                : "bg-white text-slate-700 hover:bg-slate-50"
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-white text-slate-700 hover:bg-slate-50"
                             }`}
                     >
                         {t.charAt(0) + t.slice(1).toLowerCase()}

@@ -10,9 +10,8 @@ function KpiCard({ label, value, subtitle, icon: Icon, color = "blue", onClick }
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-lg shadow p-4 ${
-        onClick ? "cursor-pointer hover:shadow-md transition" : ""
-      }`}
+      className={`bg-white rounded-lg shadow p-4 ${onClick ? "cursor-pointer hover:shadow-md transition" : ""
+        }`}
     >
       <div className="flex items-start justify-between">
         <div className="min-w-0">

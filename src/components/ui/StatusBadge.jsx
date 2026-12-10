@@ -11,7 +11,6 @@ const colorMap = {
   PENDING: "bg-amber-100 text-amber-800",
   PENDING_COOLING: "bg-amber-100 text-amber-800",
   PROCESSING: "bg-blue-100 text-blue-800",
-  OTP_EKYC: "bg-blue-100 text-blue-800",
   OPEN: "bg-amber-100 text-amber-800",
   DISMISSED: "bg-slate-100 text-slate-600",
   ACTION_TAKEN: "bg-red-100 text-red-800",
