@@ -20,4 +20,14 @@ const get = async (id) => (await api.get(`/api/v1/admin/transactions/${id}`)).da
 const reverse = async (id, reason) =>
   (await api.post(`/api/v1/admin/transactions/${id}/reverse`, null, { params: { reason } })).data;
 
-export default { list, get, reverse };
+const cashDeposit = async ({ accountNumber, amount, reference, note }) =>
+  (
+    await api.post("/api/v1/admin/transactions/deposit", {
+      accountNumber,
+      amount,
+      reference,
+      note,
+    })
+  ).data;
+
+export default { list, get, reverse, cashDeposit };

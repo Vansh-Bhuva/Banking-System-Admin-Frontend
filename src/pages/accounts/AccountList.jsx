@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Snowflake, Lock, Unlock, Eye, RotateCcw } from "lucide-react";
+import { Snowflake, Lock, Unlock, Eye, RotateCcw, Banknote } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import CashDepositModal from "../../components/ui/CashDepositModal";
 import PageHeader from "../../components/ui/PageHeader";
 import SearchBar from "../../components/ui/SearchBar";
 import FilterSelect from "../../components/ui/FilterSelect";
@@ -9,6 +10,7 @@ import Pagination from "../../components/ui/Pagination";
 import StatusBadge from "../../components/ui/StatusBadge";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import accountService from "../../features/accounts/accountService";
+import transactionService from "../../features/transactions/transactionService";
 import { formatCurrency, formatDate, truncate } from "../../utils/format";
 import RejectModal from "../../components/ui/RejectModal";
 
@@ -24,6 +26,8 @@ function AccountList() {
   const [confirm, setConfirm] = useState(null); // { action, account }
   const [error, setError] = useState("");
   const [reactivateTarget, setReactivateTarget] = useState(null);
+  const [depositTarget, setDepositTarget] = useState(null);
+  const [success, setSuccess] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,6 +74,14 @@ function AccountList() {
       setError(err.response?.data?.message || "Reactivation failed");
       setReactivateTarget(null);
     }
+  };
+
+  const runDeposit = async (payload) => {
+    await transactionService.cashDeposit(payload);   // errors are shown inside the modal
+    setSuccess(`Deposited ${formatCurrency(payload.amount)} to ${payload.accountNumber}`);
+    setDepositTarget(null);
+    load();
+    setTimeout(() => setSuccess(""), 4000);
   };
 
   const columns = [
@@ -157,6 +169,15 @@ function AccountList() {
               {a.status === "BLOCKED" ? "Unblock" : "Reactivate"}
             </button>
           )}
+          {(a.status === "ACTIVE" || a.status === "DORMANT") && (
+            <button
+              onClick={() => setDepositTarget(a)}
+              className="flex items-center gap-1 text-green-700 hover:text-green-900 text-sm"
+              title="Record cash deposit"
+            >
+              <Banknote size={14} /> Deposit
+            </button>
+          )}
         </div>
       ),
     },
@@ -200,6 +221,10 @@ function AccountList() {
         <div className="bg-red-100 text-red-700 p-3 rounded mb-4 text-sm">{error}</div>
       )}
 
+      {success && (
+        <div className="bg-green-100 text-green-800 p-3 rounded mb-4 text-sm">{success}</div>
+      )}
+
       <DataTable
         columns={columns}
         rows={data.content}
@@ -230,6 +255,12 @@ function AccountList() {
         confirmText={reactivateTarget?.status === "BLOCKED" ? "Unblock" : "Reactivate"}
         onConfirm={runReactivate}
         onCancel={() => setReactivateTarget(null)}
+      />
+
+      <CashDepositModal
+        account={depositTarget}
+        onSubmit={runDeposit}
+        onCancel={() => setDepositTarget(null)}
       />
     </div>
   );

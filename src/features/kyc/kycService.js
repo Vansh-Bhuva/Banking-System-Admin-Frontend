@@ -17,4 +17,14 @@ const reject = async (userId, reason) => {
   return res.data;
 };
 
-export default { pending, approve, reject };
+const documents = async (userId) =>
+  (await api.get(`/api/v1/admin/kyc/${userId}/documents`)).data;
+
+const documentBlob = async (userId, docId) =>
+  (
+    await api.get(`/api/v1/admin/kyc/${userId}/documents/${docId}`, {
+      responseType: "blob",
+    })
+  ).data;
+
+export default { pending, approve, reject, documents, documentBlob };

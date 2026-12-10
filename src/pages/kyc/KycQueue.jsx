@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, X, FileText } from "lucide-react";
 import PageHeader from "../../components/ui/PageHeader";
 import DataTable from "../../components/ui/DataTable";
 import Pagination from "../../components/ui/Pagination";
-import StatusBadge from "../../components/ui/StatusBadge";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import RejectModal from "../../components/ui/RejectModal";
+import KycDocumentsModal from "../../components/ui/KycDocumentsModal";
 import kycService from "../../features/kyc/kycService";
 import { formatDate } from "../../utils/format";
 
@@ -17,6 +17,7 @@ function KycQueue() {
   const [success, setSuccess] = useState("");
   const [approveUser, setApproveUser] = useState(null);
   const [rejectUser, setRejectUser] = useState(null);
+  const [docsUser, setDocsUser] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -65,17 +66,24 @@ function KycQueue() {
     { key: "id", label: "ID" },
     { key: "name", label: "Name" },
     { key: "email", label: "Email" },
+    { key: "aadhaarMasked", label: "Aadhaar" },
+    { key: "panMasked", label: "PAN" },
     {
-      key: "kycStatus",
-      label: "KYC",
-      render: (u) => <StatusBadge status={u.kycStatus} />,
+      key: "kycSubmittedAt",
+      label: "Submitted",
+      render: (u) => (u.kycSubmittedAt ? formatDate(u.kycSubmittedAt) : "—"),
     },
-    { key: "ytdCredits", label: "YTD Credits" },
     {
       key: "actions",
       label: "Actions",
       render: (u) => (
         <div className="flex gap-2">
+          <button
+            onClick={() => setDocsUser(u)}
+            className="flex items-center gap-1 text-blue-600 hover:text-blue-800 text-sm"
+          >
+            <FileText size={14} /> Documents
+          </button>
           <button
             onClick={() => setApproveUser(u)}
             className="flex items-center gap-1 text-green-600 hover:text-green-800 text-sm"
@@ -139,6 +147,8 @@ function KycQueue() {
         onConfirm={runReject}
         onCancel={() => setRejectUser(null)}
       />
+
+      <KycDocumentsModal user={docsUser} onClose={() => setDocsUser(null)} />
     </div>
   );
 }
